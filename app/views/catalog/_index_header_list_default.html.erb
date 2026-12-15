@@ -4,7 +4,8 @@
 <div class="search-results-title-row">
   <h3 class="search-result-title">
   <% if params['q'].present? && document.any_highlighting? %>
-    <%= link_to document.title_or_label, [document, { parent_query: params['q'] }] %></h3>
+    <%# strip quotes that break iiif_search in uv %>
+    <%= link_to document.title_or_label, [document, { parent_query: params['q'].gsub(/(^['"])(.*)\1$/, '\2') }] %></h3>
   <% elsif params['q'].present? %>
     <%# strip quotes that break iiif_search in uv %> 
     <%= link_to document.title_or_label, [document, { query: params['q'].gsub(/(^['"])(.*)\1$/, '\2') }] %></h3>

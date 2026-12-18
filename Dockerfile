@@ -193,6 +193,32 @@ ARG SOURCE_COMMIT
 ENV SOURCE_COMMIT=$SOURCE_COMMIT
 CMD sidekiq
 
+
+# Install Tuxcare Ruby
+# Must build with --secret id=tuxcare_key,src=./secrets/tuxcare.key
+FROM essi-deps AS essi-deps-tuxcare
+
+USER root
+RUN --mount=type=secret,id=tuxcare_key \
+    wget https://repo.alt.tuxcare.com/alt-ruby-els/install-els-alt-ruby-deb-repo.sh && \
+    cat /run/secrets/tuxcare_key | xargs bash install-els-alt-ruby-deb-repo.sh --license-key  && \
+    apt-get update && apt-get install -y alt-ruby27 alt-ruby27-devel
+
+ENV PATH=/opt/alt/ruby27/bin:$PATH \
+    LD_LIBRARY_PATH=/opt/alt/openssl11/lib:$LD_LIBRARY_PATH
+
+
+###
+# webserver image with tuxcare ruby packages
+FROM essi-deps-tuxcare AS essi-web-tuxcare
+USER essi:essi
+RUN bundle exec rake assets:precompile
+EXPOSE 3000
+ARG SOURCE_COMMIT
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
+CMD puma -b tcp://0.0.0.0:3000
+
+
 ###
 # webserver image
 FROM essi-deps AS essi-web
